@@ -1,0 +1,223 @@
+{
+  "atualizado": "2026-11-27",
+  "aviso": "Preços, câmbio e bônus são valores de referência e mudam toda semana. Ajuste na tela 'Preços e bônus' antes de comprar.",
+  "moedaBase": "BRL",
+  "cambio": {
+    "USD": 5.4,
+    "EUR": 6.2,
+    "GBP": 7.1,
+    "CAD": 3.85
+  },
+  "contas": [
+    {
+      "id": "livelo",
+      "nome": "Livelo",
+      "tipo": "banco",
+      "site": "https://www.livelo.com.br",
+      "compra": [
+        {
+          "descricao": "Compra de pontos em promoção (preço-alvo 2026)",
+          "precoMilheiro": 30,
+          "moeda": "BRL"
+        }
+      ]
+    },
+    {
+      "id": "esfera",
+      "nome": "Esfera",
+      "tipo": "banco",
+      "site": "https://www.esfera.com.vc",
+      "compra": []
+    },
+    {
+      "id": "aeroplan",
+      "nome": "Aeroplan (Air Canada)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "alaska",
+      "nome": "Alaska Mileage Plan",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "american",
+      "nome": "AAdvantage (American)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "aeromexico",
+      "nome": "Club Premier (Aeroméxico)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "lifemiles",
+      "nome": "LifeMiles (Avianca)",
+      "tipo": "programa",
+      "compra": [
+        {
+          "descricao": "Compra com bônus em promoção (valor de referência — confirme)",
+          "precoMilheiro": 15,
+          "moeda": "USD"
+        }
+      ]
+    },
+    {
+      "id": "azul",
+      "nome": "Azul Fidelidade",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "copa",
+      "nome": "ConnectMiles (Copa)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "delta",
+      "nome": "Delta SkyMiles",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "emirates",
+      "nome": "Emirates Skywards",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "ethiopian",
+      "nome": "ShebaMiles (Ethiopian)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "etihad",
+      "nome": "Etihad Guest",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "finnair",
+      "nome": "Finnair Plus",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "flyingblue",
+      "nome": "Flying Blue (Air France-KLM)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "smiles",
+      "nome": "Smiles (GOL)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "jetblue",
+      "nome": "JetBlue TrueBlue",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "lufthansa",
+      "nome": "Miles & More (Lufthansa)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "qantas",
+      "nome": "Qantas Frequent Flyer",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "qatar",
+      "nome": "Qatar Privilege Club",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "eurobonus",
+      "nome": "SAS EuroBonus",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "saudia",
+      "nome": "Saudia AlFursan",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "singapore",
+      "nome": "KrisFlyer (Singapore)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "turkish",
+      "nome": "Miles&Smiles (Turkish)",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "united",
+      "nome": "United MileagePlus",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "virginatlantic",
+      "nome": "Virgin Atlantic Flying Club",
+      "tipo": "programa",
+      "compra": []
+    },
+    {
+      "id": "velocity",
+      "nome": "Velocity (Virgin Australia)",
+      "tipo": "programa",
+      "compra": []
+    }
+  ],
+  "transferencias": [
+    {
+      "de": "livelo",
+      "para": "smiles",
+      "proporcao": 1,
+      "bonus": 0,
+      "validoAte": "",
+      "obs": "A Smiles faz promoções de 70–100% de bônus com frequência"
+    },
+    {
+      "de": "livelo",
+      "para": "azul",
+      "proporcao": 1,
+      "bonus": 0,
+      "validoAte": "",
+      "obs": "A Azul faz promoções de até 100–130% de bônus com frequência"
+    },
+    {
+      "de": "esfera",
+      "para": "smiles",
+      "proporcao": 1,
+      "bonus": 0,
+      "validoAte": "",
+      "obs": ""
+    },
+    {
+      "de": "esfera",
+      "para": "azul",
+      "proporcao": 1,
+      "bonus": 0,
+      "validoAte": "",
+      "obs": ""
+    }
+  ]
+}
