@@ -34,6 +34,8 @@ public class DetailActivity extends AppCompatActivity {
     private Prefs prefs;
     private double planCostBase;
     private TextView totalView;
+    private double cashBase = Double.NaN;
+    private long miles;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,7 +46,8 @@ public class DetailActivity extends AppCompatActivity {
         Intent in = getIntent();
         String id = in.getStringExtra("id");
         String source = in.getStringExtra("source");
-        long miles = in.getLongExtra("miles", 0);
+        miles = in.getLongExtra("miles", 0);
+        cashBase = in.getDoubleExtra("cashBase", Double.NaN);
         char cabin = in.getStringExtra("cabin").charAt(0);
         String cur = prefs.currency();
         String today = MainActivity.ISO.format(new Date());
@@ -135,6 +138,21 @@ public class DetailActivity extends AppCompatActivity {
             sb.append("\n+ taxas ").append(taxesText);
             if (!Double.isNaN(planCostBase) && !Double.isNaN(taxesBase)) {
                 sb.append("\n= Total ≈ ").append(Money.fromBase(catalog, planCostBase + taxesBase, cur)).append(" por pessoa");
+            }
+        }
+        if (!Double.isNaN(cashBase)) {
+            sb.append("\n\nPreço em dinheiro: ").append(Money.fromBase(catalog, cashBase, cur));
+            double tx = Double.isNaN(taxesBase) ? 0 : taxesBase;
+            if (!Double.isNaN(planCostBase)) {
+                double save = cashBase - planCostBase - tx;
+                int pct = (int) Math.round(save / cashBase * 100);
+                sb.append(save > 0
+                        ? "\nEconomia: " + Money.fromBase(catalog, save, cur) + " (" + pct + "%)" + (Double.isNaN(taxesBase) ? " antes das taxas" : "")
+                        : "\nCom milhas sai mais caro que em dinheiro");
+            }
+            if (miles > 0) {
+                double per1000 = (cashBase - tx) / miles * 1000;
+                sb.append("\nNesta emissão, cada 1.000 milhas valem ≈ ").append(Money.fromBase(catalog, per1000, cur));
             }
         }
         totalView.setText(sb);

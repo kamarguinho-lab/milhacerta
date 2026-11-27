@@ -50,7 +50,8 @@ public class MainActivity extends AppCompatActivity {
 
     private Prefs prefs;
     private Catalog catalog;
-    private EditText origin, destination;
+    private EditText origin, destination, cash;
+    private double cashBase = Double.NaN;
     private Button startBtn, endBtn;
     private Spinner cabin;
     private CheckBox direct;
@@ -68,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
 
         origin = findViewById(R.id.origin);
         destination = findViewById(R.id.destination);
+        cash = findViewById(R.id.cash);
         startBtn = findViewById(R.id.startDate);
         endBtn = findViewById(R.id.endDate);
         cabin = findViewById(R.id.cabin);
@@ -89,6 +91,9 @@ public class MainActivity extends AppCompatActivity {
         destination.setText(prefs.last("destination", ""));
         cabin.setSelection(Integer.parseInt(prefs.last("cabin", "0")));
         direct.setChecked("1".equals(prefs.last("direct", "0")));
+        cash.setText(prefs.last("cash", ""));
+        ((com.google.android.material.textfield.TextInputLayout) findViewById(R.id.cashLayout))
+                .setHint("Preço em dinheiro por pessoa em " + prefs.currency() + " (opcional)");
         updateDateButtons();
 
         startBtn.setOnClickListener(v -> pickDate(true));
@@ -172,6 +177,7 @@ public class MainActivity extends AppCompatActivity {
         prefs.setLast("end", end);
         prefs.setLast("cabin", String.valueOf(ci));
         prefs.setLast("direct", direct.isChecked() ? "1" : "0");
+        prefs.setLast("cash", cash.getText().toString().trim());
         hideKeyboard();
 
         String cabins = CABIN_CODES[ci];
@@ -209,6 +215,7 @@ public class MainActivity extends AppCompatActivity {
     /** Calcula o custo de cada opção e reordena a lista. */
     private void recomputeCosts() {
         if (catalog == null || adapter == null) return;
+        cashBase = parseCash(prefs.last("cash", ""));
         Map<String, Long> wallet = prefs.wallet(catalog);
         String today = ISO.format(new Date());
         for (SeatsAeroClient.Result r : results) {
@@ -221,6 +228,14 @@ public class MainActivity extends AppCompatActivity {
             return Long.compare(a.miles, b.miles);
         });
         adapter.notifyDataSetChanged();
+    }
+
+    /** Preço em dinheiro digitado (na moeda escolhida) convertido para a moeda base. */
+    private double parseCash(String s) {
+        try {
+            double v = Double.parseDouble(s.trim().replace(',', '.'));
+            return v > 0 ? catalog.toBase(v, prefs.currency()) : Double.NaN;
+        } catch (Exception e) { return Double.NaN; }
     }
 
     private static String clean(String s) {
@@ -298,6 +313,16 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 h.cost.setText("Custo estimado p/ comprar: " + Money.fromBase(catalog, r.costBase, prefs.currency()));
             }
+            if (!Double.isNaN(cashBase) && !Double.isNaN(r.costBase)) {
+                double save = cashBase - r.costBase;
+                int pct = (int) Math.round(save / cashBase * 100);
+                if (save > 0) {
+                    h.cost.append("\n" + (pct >= 50 ? "🔥 Oportunidade: " : "Economia: ")
+                            + Money.fromBase(catalog, save, prefs.currency()) + " (" + pct + "%) vs. dinheiro, antes das taxas");
+                } else {
+                    h.cost.append("\nSai mais caro que pagar em dinheiro");
+                }
+            }
             StringBuilder ex = new StringBuilder();
             ex.append(r.direct ? "Direto" : "Com conexão");
             if (!r.airlines.isEmpty()) ex.append(" · ").append(r.airlines);
@@ -312,6 +337,7 @@ public class MainActivity extends AppCompatActivity {
                 i.putExtra("route", r.origin + " → " + r.destination);
                 i.putExtra("date", r.date);
                 i.putExtra("seats", r.seats);
+                i.putExtra("cashBase", cashBase);
                 startActivity(i);
             });
         }
