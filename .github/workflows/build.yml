@@ -37,7 +37,7 @@ jobs:
           ./gradlew --no-daemon assembleRelease 2>&1 | tee build.log
           STATUS=${PIPESTATUS[0]}
           if [ "$STATUS" -ne 0 ]; then
-            grep -v "> Task" build.log | grep -E -A2 "error:|ERROR:|What went wrong|^> " | head -9 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -v "> Task" build.log | grep -E -i "error:|status code|PKIX|timed out|refused|unauthorized|forbidden|Could not (GET|HEAD|resolve)" | sort -u | head -9 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit $STATUS
 
