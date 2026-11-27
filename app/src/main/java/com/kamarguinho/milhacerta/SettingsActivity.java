@@ -34,7 +34,7 @@ public class SettingsActivity extends AppCompatActivity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private Prefs prefs;
-    private EditText key, url;
+    private EditText key, url, serp;
     private Spinner currency;
     private TextView info;
 
@@ -58,6 +58,18 @@ public class SettingsActivity extends AppCompatActivity {
         getKey.setText("Abrir seats.aero para pegar a chave");
         getKey.setOnClickListener(v -> open("https://seats.aero/apikey"));
         col.addView(getKey);
+
+        col.addView(Ui.header(this, "Preço em dinheiro (SerpApi · Google Flights)"));
+        col.addView(Ui.text(this, "Opcional e grátis: 250 buscas por mês. O app busca o preço em dinheiro ao abrir o detalhe de uma passagem e guarda por 12 h.", 13, false));
+        serp = new EditText(this);
+        serp.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        serp.setHint("Chave do SerpApi");
+        serp.setText(prefs.serpKey());
+        col.addView(serp);
+        MaterialButton getSerp = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        getSerp.setText("Criar conta grátis no SerpApi");
+        getSerp.setOnClickListener(v -> open("https://serpapi.com/users/sign_up"));
+        col.addView(getSerp);
 
         col.addView(Ui.header(this, "Moeda para mostrar custos"));
         currency = new Spinner(this);
@@ -87,6 +99,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void save() {
         prefs.setApiKey(key.getText().toString());
+        prefs.setSerpKey(serp.getText().toString());
         prefs.setCurrency(CURRENCIES.get(currency.getSelectedItemPosition()));
         prefs.setCatalogUrl(url.getText().toString());
     }

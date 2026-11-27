@@ -22,6 +22,19 @@ final class Prefs {
     String apiKey() { return sp.getString("api_key", "").trim(); }
     void setApiKey(String v) { sp.edit().putString("api_key", v.trim()).apply(); }
 
+    String serpKey() { return sp.getString("serp_key", "").trim(); }
+    void setSerpKey(String v) { sp.edit().putString("serp_key", v.trim()).apply(); }
+
+    /** Cache do preço em dinheiro (JSON) por rota/data/cabine/moeda, válido por 12 h. */
+    String cashCache(String key) {
+        long t = sp.getLong("cashT_" + key, 0);
+        if (System.currentTimeMillis() - t > 12L * 3600 * 1000) return null;
+        return sp.getString("cash_" + key, null);
+    }
+    void setCashCache(String key, String json) {
+        sp.edit().putString("cash_" + key, json).putLong("cashT_" + key, System.currentTimeMillis()).apply();
+    }
+
     String currency() { return sp.getString("currency", "BRL"); }
     void setCurrency(String v) { sp.edit().putString("currency", v).apply(); }
 

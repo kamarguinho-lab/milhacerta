@@ -230,6 +230,16 @@ public class MainActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
     }
 
+    /** Preço do Google Flights já buscado para este resultado (cache), na moeda base. */
+    private double cachedCash(SeatsAeroClient.Result r) {
+        String json = prefs.cashCache(CashPriceClient.cacheKey(r.origin, r.destination, r.date, r.cabin, prefs.currency()));
+        if (json == null) return Double.NaN;
+        try {
+            CashPriceClient.Quote q = CashPriceClient.parse(new org.json.JSONObject(json), prefs.currency());
+            return Double.isNaN(q.price) ? Double.NaN : catalog.toBase(q.price, q.currency);
+        } catch (Exception e) { return Double.NaN; }
+    }
+
     /** Preço em dinheiro digitado (na moeda escolhida) convertido para a moeda base. */
     private double parseCash(String s) {
         try {
@@ -313,12 +323,15 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 h.cost.setText("Custo estimado p/ comprar: " + Money.fromBase(catalog, r.costBase, prefs.currency()));
             }
-            if (!Double.isNaN(cashBase) && !Double.isNaN(r.costBase)) {
-                double save = cashBase - r.costBase;
-                int pct = (int) Math.round(save / cashBase * 100);
+            double cb = cachedCash(r);
+            String src = Double.isNaN(cb) ? "" : " (Google Flights)";
+            if (Double.isNaN(cb)) cb = cashBase;
+            if (!Double.isNaN(cb) && !Double.isNaN(r.costBase)) {
+                double save = cb - r.costBase;
+                int pct = (int) Math.round(save / cb * 100);
                 if (save > 0) {
                     h.cost.append("\n" + (pct >= 50 ? "🔥 Oportunidade: " : "Economia: ")
-                            + Money.fromBase(catalog, save, prefs.currency()) + " (" + pct + "%) vs. dinheiro, antes das taxas");
+                            + Money.fromBase(catalog, save, prefs.currency()) + " (" + pct + "%) vs. dinheiro" + src + ", antes das taxas");
                 } else {
                     h.cost.append("\nSai mais caro que pagar em dinheiro");
                 }
@@ -338,6 +351,8 @@ public class MainActivity extends AppCompatActivity {
                 i.putExtra("date", r.date);
                 i.putExtra("seats", r.seats);
                 i.putExtra("cashBase", cashBase);
+                i.putExtra("origin", r.origin);
+                i.putExtra("destination", r.destination);
                 startActivity(i);
             });
         }

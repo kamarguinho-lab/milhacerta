@@ -36,6 +36,11 @@ public class DetailActivity extends AppCompatActivity {
     private TextView totalView;
     private double cashBase = Double.NaN;
     private long miles;
+    private double lastTaxesBase = Double.NaN;
+    private String lastTaxesText = null;
+    private String cashSource = "";
+    private TextView cashView;
+    private MaterialButton cashLink;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +53,7 @@ public class DetailActivity extends AppCompatActivity {
         String source = in.getStringExtra("source");
         miles = in.getLongExtra("miles", 0);
         cashBase = in.getDoubleExtra("cashBase", Double.NaN);
+        if (!Double.isNaN(cashBase)) cashSource = " (seu valor)";
         char cabin = in.getStringExtra("cabin").charAt(0);
         String cur = prefs.currency();
         String today = MainActivity.ISO.format(new Date());
@@ -65,6 +71,14 @@ public class DetailActivity extends AppCompatActivity {
         col.addView(milesTv);
         taxesView = Ui.text(this, "Taxas: carregando…", 14, false);
         col.addView(taxesView);
+
+        // Preço em dinheiro (Google Flights)
+        cashView = Ui.text(this, "", 14, false);
+        col.addView(cashView);
+        cashLink = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        cashLink.setText("Ver preço em dinheiro no Google Flights");
+        cashLink.setVisibility(android.view.View.GONE);
+        col.addView(cashLink);
 
         // Plano
         PointsCalculator.Plan plan = PointsCalculator.plan(catalog, source, miles, prefs.wallet(catalog), today);
@@ -118,6 +132,51 @@ public class DetailActivity extends AppCompatActivity {
         col.addView(open);
 
         loadTrips(id, cabin);
+        loadCash(in.getStringExtra("origin"), in.getStringExtra("destination"), in.getStringExtra("date"), cabin);
+    }
+
+    private void loadCash(String origin, String dest, String date, char cabin) {
+        if (prefs.serpKey().isEmpty() || origin == null || dest == null) {
+            cashView.setText(Double.isNaN(cashBase)
+                    ? "Preço em dinheiro: coloque a chave grátis do SerpApi em Configurações para buscar automático, ou digite o valor na busca."
+                    : "");
+            return;
+        }
+        cashView.setText("Buscando preço em dinheiro no Google Flights…");
+        io.execute(() -> {
+            try {
+                CashPriceClient.Quote q = CashPriceClient.get(prefs, origin, dest, date, cabin);
+                main.post(() -> showCash(q));
+            } catch (Exception e) {
+                main.post(() -> cashView.setText("Preço em dinheiro indisponível: " + e.getMessage()));
+            }
+        });
+    }
+
+    private void showCash(CashPriceClient.Quote q) {
+        if (!q.url.isEmpty()) {
+            cashLink.setVisibility(android.view.View.VISIBLE);
+            cashLink.setOnClickListener(v -> openUrl(q.url));
+        }
+        if (Double.isNaN(q.price)) {
+            cashView.setText("Google Flights não mostrou preço para esta data e cabine.");
+            return;
+        }
+        double base = catalog.toBase(q.price, q.currency);
+        StringBuilder sb = new StringBuilder("Em dinheiro (Google Flights, só ida): ")
+                .append(Money.amount(q.price, q.currency));
+        if (!q.airline.isEmpty()) sb.append(" · ").append(q.airline);
+        sb.append(q.stops == 0 ? " · direto" : " · " + q.stops + " conexão(ões)");
+        if (!Double.isNaN(q.typicalLow)) {
+            sb.append("\nFaixa normal: ").append(Money.amount(q.typicalLow, q.currency))
+              .append(" a ").append(Money.amount(q.typicalHigh, q.currency));
+        }
+        cashView.setText(sb);
+        if (!Double.isNaN(base)) {
+            cashBase = base;
+            cashSource = " (Google Flights)";
+            updateTotal(lastTaxesBase, lastTaxesText);
+        }
     }
 
     private void addSiteButton(LinearLayout col, Catalog.Account acc) {
@@ -129,6 +188,8 @@ public class DetailActivity extends AppCompatActivity {
     }
 
     private void updateTotal(double taxesBase, String taxesText) {
+        lastTaxesBase = taxesBase;
+        lastTaxesText = taxesText;
         String cur = prefs.currency();
         StringBuilder sb = new StringBuilder();
         if (Double.isNaN(planCostBase)) sb.append("Custo de compra: sem preço cadastrado");
@@ -141,7 +202,7 @@ public class DetailActivity extends AppCompatActivity {
             }
         }
         if (!Double.isNaN(cashBase)) {
-            sb.append("\n\nPreço em dinheiro: ").append(Money.fromBase(catalog, cashBase, cur));
+            sb.append("\n\nPreço em dinheiro").append(cashSource).append(": ").append(Money.fromBase(catalog, cashBase, cur));
             double tx = Double.isNaN(taxesBase) ? 0 : taxesBase;
             if (!Double.isNaN(planCostBase)) {
                 double save = cashBase - planCostBase - tx;
