@@ -50,9 +50,14 @@ jobs:
           name: MilhaCerta-${{ steps.apk.outputs.version }}
           path: out/*.apk
 
-      - name: Publicar release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: out/*.apk
-          name: MilhaCerta ${{ steps.apk.outputs.version }}
+      - name: Publicar release (uma por versão)
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.apk.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/*.apk --clobber
+          else
+            gh release create "$TAG" out/*.apk --title "MilhaCerta ${{ steps.apk.outputs.version }}" --target "$GITHUB_SHA" --notes "APK gerado automaticamente."
+          fi
